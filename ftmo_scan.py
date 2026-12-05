@@ -197,6 +197,12 @@ def main():
             if push(key, card(R, x, risk_usd, lots, a, news_ok)):
                 log.append(dict(id=key, sym=s, sg=x["sg"], kind=x["kind"], entry=x["entry"], stop=x["stop"], risk=x["risk"], T=x["T"],
                                 rp=rp, risk_usd=risk_usd, lots=lots, exp=x["exp"], created=NOW, status="pending", result_r=None, reason=None))
+    # ---- Friday: close open trades before the weekend (FTMO Standard accounts may not hold over the weekend)
+    if u.weekday() == 4 and u.hour >= F.get("friday_close_alert_utc", 20):
+        live = [r for r in log if r["status"] in ("pending", "open")]
+        if live:
+            push("W|" + A.wat(NOW, "%Y-%m-%d"), "\u23F0 FTMO WEEKEND — close open trades and delete pending orders before the Friday close:\n" + "\n".join(
+                "%s %s %s at %s" % (r["sym"], "buy" if r["sg"] == 1 else "sell", "position" if r["status"] == "open" else "pending limit", V.px(r["entry"])) for r in live))
     # ---- phase status, daily line, Saturday review
     I = a["initial"]; tgt = target_pct(a)
     if a["balance"] <= I * (1 - F["ftmo_max_loss_pct"] / 100) and not a.get("breached"):
