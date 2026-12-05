@@ -1,0 +1,57 @@
+name: PcJ FTMO signals
+# Each run is a "shift": it scans every 15 minutes for about 5.5 hours, then starts the next shift itself.
+# The cron line only restarts the chain if it ever breaks. FX only, so weekends are skipped inside the script.
+on:
+  schedule:
+    - cron: "7,22,37,52 * * * *"
+  workflow_dispatch:
+    inputs:
+      shift_minutes:
+        description: "How long this shift scans before starting the next one"
+        default: "330"
+permissions:
+  contents: write
+  actions: write
+concurrency:
+  group: ftmo
+  cancel-in-progress: false
+jobs:
+  scan:
+    runs-on: ubuntu-latest
+    timeout-minutes: 355
+    steps:
+      - uses: actions/checkout@v4
+      - name: Which settings are filled in (yes / no only, never the values)
+        run: |
+          echo "SECRETS -> MT_API_KEY ${{ secrets.MT_API_KEY != '' }} | MT_ACCOUNT_ID ${{ secrets.MT_ACCOUNT_ID != '' }} | TG_BOT_TOKEN ${{ secrets.TG_BOT_TOKEN != '' }} | TG_CHAT_ID ${{ secrets.TG_CHAT_ID != '' }} | FTMO_TG_TOKEN ${{ secrets.FTMO_TG_TOKEN != '' }} | FTMO_TG_CHAT_ID ${{ secrets.FTMO_TG_CHAT_ID != '' }} | WA_PHONE ${{ secrets.WA_PHONE != '' }} | WA_APIKEY ${{ secrets.WA_APIKEY != '' }}"
+      - name: Scan every 15 minutes for this shift
+        env:
+          MT_API_KEY: ${{ secrets.MT_API_KEY }}
+          MT_ACCOUNT_ID: ${{ secrets.MT_ACCOUNT_ID }}
+          TG_BOT_TOKEN: ${{ secrets.TG_BOT_TOKEN }}
+          TG_CHAT_ID: ${{ secrets.TG_CHAT_ID }}
+          FTMO_TG_TOKEN: ${{ secrets.FTMO_TG_TOKEN }}
+          FTMO_TG_CHAT_ID: ${{ secrets.FTMO_TG_CHAT_ID }}
+          WA_PHONE: ${{ secrets.WA_PHONE }}
+          WA_APIKEY: ${{ secrets.WA_APIKEY }}
+          SHIFT_MINUTES: ${{ github.event.inputs.shift_minutes || '330' }}
+        run: |
+          git config user.name "pcj-ftmo"
+          git config user.email "pcj-ftmo@users.noreply.github.com"
+          end=$(( $(date +%s) + SHIFT_MINUTES * 60 ))
+          while :; do
+            git pull -q --rebase origin main || true
+            python3 -I ftmo_scan.py || echo "FTMO scan failed, will retry next slot"
+            for f in ftmo_state.json ftmo_trades.json; do [ -f $f ] && git add $f; done
+            git diff --cached --quiet || git commit -qm "ftmo state"
+            git pull -q --rebase origin main || true
+            git push -q || true
+            now=$(date +%s); wait=$(( 900 - now % 900 + 120 ))
+            [ $(( now + wait )) -gt $end ] && break
+            sleep $wait
+          done
+      - name: Start the next shift
+        if: always()
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh workflow run ftmo.yml --ref main -R ${{ github.repository }}
