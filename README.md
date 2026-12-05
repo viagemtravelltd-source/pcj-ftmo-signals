@@ -25,7 +25,7 @@ You place each order on FTMO yourself, which keeps clear of FTMO's rules on thir
 | news | no new trade 2 h before to 30 min after high-impact news for either currency; cancel pending 15 min before | Forex Factory weekly calendar |
 | No new trades after Friday 12:00 New York. | | |
 
-Set `phase` to `verification` (5% target) or `funded` after passing, and `account_size` to your account.
+Account: FTMO 2-Step $25,000 (`account_size` 25000). Set `phase` to `verification` (5% target) or `funded` after passing.
 
 ## Backtest (28 FX pairs, ~16 months, live v3.11 rules, H1 bars, Exness spread)
 - With-trend pullback (W1 aligned): 279 trades, 58% wins, +41.5R, PF 1.38.
