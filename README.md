@@ -1,5 +1,9 @@
 # PcJ FTMO signals
 
+> **Where it runs now:** the FTMO scanner runs inside the pcj-ict-alerts shift (folder `ftmo/`), which already has the
+> secrets. Its signals are published at pcj-ict-alerts `ftmo/ftmo_trades.json`, which the executor reads. This repo holds
+> the executor and a standalone copy of the scanner; its own workflow is disabled until the six secrets are added here.
+
 The procedure v3.11 scanner, filtered for an FTMO 2-Step account. **Signals only**: nothing connects to FTMO.
 You place each order on FTMO yourself, which keeps clear of FTMO's rules on third-party access and IP location.
 

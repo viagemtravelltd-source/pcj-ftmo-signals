@@ -3,7 +3,7 @@
   "account_login": 0,
   "account_size": 25000,
   "risk_multiplier": 0.5,
-  "signals_url": "https://raw.githubusercontent.com/viagemtravelltd-source/pcj-ftmo-signals/main/ftmo_trades.json",
+  "signals_url": "https://raw.githubusercontent.com/viagemtravelltd-source/pcj-ict-alerts/main/ftmo/ftmo_trades.json",
   "poll_seconds": 30,
   "max_signal_age_min": 40,
   "max_distance_R": 1.5,
@@ -11,7 +11,10 @@
   "max_stop_pct": 9.0,
   "max_open_risk_pct": 2.0,
   "max_lots_per_order": 2.0,
-  "friday_close_utc": [20, 45],
+  "friday_close_utc": [
+    20,
+    45
+  ],
   "symbol_suffix": "",
   "symbol_map": {},
   "terminal_path": "",
